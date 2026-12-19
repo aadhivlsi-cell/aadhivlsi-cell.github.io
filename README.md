@@ -21,7 +21,7 @@ There is no package installation or build step. Any static host can serve this d
 
 Press **Play tour** to run the introduction, the glass transition, education timeline, project fly-in and the remaining sections through the portfolio guide. Scrolling, tapping or pressing a key ends playback. Visitors can always scroll at their own pace. The pause button stores a motion preference on the device. Reduced-motion settings disable automatic playback.
 
-The desktop layout uses a sticky project grid. Small screens use a shorter opening, three glass pieces, lightweight particle rendering during scrolling and a single or double column layout. The portrait, fonts and artwork are local. The page does not load a video player.
+All screen sizes share the same side-by-side introduction, five glass panels, alternating timeline and three-column project grid. On narrow phones the navigation links occupy a second row, and each project opens its full description on tap. Turning the phone sideways shows the wider layout. Touch devices load a smaller smoke background, cap particle density and pause background drawing when idle outside the tour. The portrait, fonts and artwork are local. The page does not load a video player.
 
 ## Contact and privacy
 

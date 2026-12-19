@@ -2,7 +2,6 @@
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 const reduce = matchMedia('(prefers-reduced-motion: reduce)');
-const narrow = matchMedia('(max-width: 760px)');
 const lightMode = matchMedia('(max-width: 1060px), (pointer: coarse)');
 const clamp = n => Math.max(0, Math.min(1, n));
 const read = (key, store) => { try { return store.getItem(key); } catch { return null; } };
@@ -13,22 +12,19 @@ const intro = $('#intro'), flare = $('#flare'), tourButton = $('#tour'), stopBut
 const hero = $('.hero'), copy = $('.hero-copy'), navLinks = $$('#links a');
 const runway = $('.runway'), stage = $('.project-stage'), work=$('#work'), extra=$('#extras');
 const timeline = $('.timeline');
-const compact = matchMedia('(max-width: 1060px), (max-height: 645px), (pointer: coarse)');
 let paused = reduce.matches, tour = null, openingTimer, frame, queued = false;
 try { paused ||= read('portfolio-pause',localStorage)==='yes'; } catch {}
 function endOpening(){
   clearTimeout(openingTimer);
   intro.hidden = flare.hidden = true;
-  root.classList.remove('opening','short');
+  root.classList.remove('opening');
 }
 function opening(full=false){
   endOpening();
   if(paused || (!full && (location.hash || scrollY>2))) return;
-  const short=lightMode.matches&&!full;
-  root.classList.toggle('short',short);
   intro.hidden = flare.hidden = false;
   root.classList.add('opening');
-  openingTimer=setTimeout(endOpening,short?1100:2600);
+  openingTimer=setTimeout(endOpening,2600);
 }
 
 const glass = $('.glass');
@@ -40,20 +36,12 @@ const cuts = [
   'M598 391 Q606 383 616 398 L851 549 Q866 559 850 559 H449 Q430 559 443 546Z',
   'M894 11 Q881 1 899 1 H980 Q999 1 999 20 V74 Q999 91 985 81Z'
 ];
-const mobileCuts = [
-  'M40 1 H960 Q999 1 999 20 V235 Q999 245 978 245 L221 262 Q205 263 187 261 L20 248 Q1 246 1 237 V20 Q1 1 40 1Z',
-  'M220 264 L972 247 Q999 246 999 257 V427 Q999 434 974 436 L103 491 Q76 493 81 480 L195 276 Q199 265 220 264Z',
-  'M105 493 L979 438 Q999 437 999 448 V540 Q999 559 962 559 H512 Q499 559 477 556 L110 502 Q74 495 105 493Z',
-  'M1 494 Q1 485 25 489 L459 555 Q479 559 455 559 H40 Q1 559 1 540Z',
-  'M1 260 Q1 249 17 250 L176 263 Q199 266 185 281 L75 480 Q69 494 44 489 L22 486 Q1 483 1 474Z'
-];
 const offset = [[-55,-18,-7],[49,-42,10],[72,17,11],[-8,56,-9],[49,-50,25]];
-const phoneOffset = [[-57,-12,-11],[67,-20,12],[-40,45,-11]];
 let panes = [], dimensions, activeSection = -2, previousAmount=-1, previousProgress=-1;
 let cards=[], visibleCards=[], sectionY=[], currentFilter='all', stageMode=false;
 function makePanes(){
-  // On narrow screens, three clipped layers share the one decoded portrait.
-  const shapes = narrow.matches ? [mobileCuts[0],mobileCuts[1]+mobileCuts[4],mobileCuts[2]+mobileCuts[3]] : cuts;
+  // Reuse the same five normalized cuts and the same decoded image at every width.
+  const shapes = cuts;
   const defs = shapes.map((d,i) => `<clipPath id="cut${i}" clipPathUnits="objectBoundingBox"><path transform="scale(.001 .001785714286)" d="${d}"/></clipPath>`).join('');
   glass.innerHTML = `<svg class="defs"><defs>${defs}
     <linearGradient id="edge" x1="0" y1="0" x2="1" y2=".3">
@@ -68,7 +56,7 @@ function makePanes(){
   panes = shapes.map((d,i) => {
     const pane = source.cloneNode(true);
     pane.style.clipPath = 'url(#cut'+i+')';
-    const beam = narrow.matches ? 'M103 492 L987 436' : 'M609 382 L995 305';
+    const beam = 'M609 382 L995 305';
     pane.insertAdjacentHTML('beforeend', `<svg class="rim" viewBox="0 0 1000 560" preserveAspectRatio="none">
       <path d="${d}" stroke="url(#edge)" vector-effect="non-scaling-stroke"/>
       ${(i===1||i===2)?`<path d="${beam}" stroke="url(#shine)" style="stroke-width:4"/>`:''}
@@ -81,7 +69,7 @@ function makePanes(){
 function breakGlass(t){
   if(t===previousAmount) return;
   previousAmount=t;
-  const a=t*t*(1.8-.8*t), moves=narrow.matches?phoneOffset:offset;
+  const a=t*t*(1.8-.8*t), moves=offset;
   panes.forEach((pane,i)=>{
     const [x,y,r]=moves[i];
     const transform=t?`translate3d(${x*a}%,${y*a}%,0) rotate(${r*a}deg)`:'';
@@ -95,8 +83,8 @@ function breakGlass(t){
   copy.style.visibility=t>.9?'hidden':'';
   glass.style.opacity=1-clamp((t-.7)*3.34);
   const meta=$('.hero-meta');
-  meta.style.opacity=1-clamp(t*6);
-  meta.style.visibility=t>=1/6?'hidden':'';
+  meta.style.opacity=1-clamp((t-.08)*5);
+  meta.style.visibility=t>=.28?'hidden':'';
 }
 
 // Project cards advance out of the vanishing point, orbit the viewer, then dock by row.
@@ -200,7 +188,7 @@ function sizeSky(){
   skyW=innerWidth;skyH=innerHeight;
   canvas.width=skyW*ratio;canvas.height=skyH*ratio;
   ctx.setTransform(ratio,0,0,ratio,0,0);
-  const n=mobile?110:Math.min(820,Math.max(360,skyW*skyH/1610));
+  const n=mobile?Math.min(275,Math.max(115,skyW*skyH/1840)):Math.min(820,Math.max(360,skyW*skyH/1610));
   dots=Array.from({length:n},(_,i)=>({
     x:Math.random()-.5,y:Math.random()-.5,z:Math.random()*1.49+.2,
     r:i%12===0?Math.random()*4+3:Math.random()*1.3+.45,angle:Math.random()*Math.PI*2
@@ -229,14 +217,14 @@ function drawSky(now,once=false){
     if(x< -60||x>w+60||y< -60||y>h+60) continue;
     const size=Math.min(p.r*(mobile?5.5:8)/p.z,mobile?46:115);
     ctx.globalAlpha=(.74+.26*Math.sin(now*.0013+p.angle))*Math.min(1,(1.7-p.z)*3.4);
-    if(!mobile&&speed>.12&&size<20){
+    if(speed>.12&&size<20){
       ctx.beginPath();ctx.lineWidth=Math.max(.7,size*.16);
       ctx.strokeStyle='#ff41699e';ctx.moveTo(x,y);
       ctx.lineTo(x+(w/2-x)*.047*speed,y+(h/2-y)*.047*speed);ctx.stroke();
     }
     ctx.drawImage(sprite,x-size/2,y-size/2,size,size);
   }
-  if(!mobile||speed>.08) requestSky();
+  if(!mobile||tour||speed>.08) requestSky();
 }
 function setMotion(){
   cancelAnimationFrame(frame);frame=0;
@@ -297,7 +285,7 @@ const steps=[
 function displayProjects(filter='all'){
   currentFilter=filter;
   visible=projects.filter(p=>filter==='all'||p.type===filter);
-  stageMode=!compact.matches&&!paused&&filter==='all';
+  stageMode=!paused&&filter==='all';
   runway.classList.toggle('pinned',stageMode);
   const markup=visible.map((p,i)=>{
     const flow=steps[projects.indexOf(p)];
@@ -362,28 +350,20 @@ $('.detail-actions a').onclick=()=>{
 };
 
 
-const menu=$('.menu'),chat=$('#chat'),quick=$('#quick');
-function menuState(open){
-  $('.bar').classList.toggle('expanded',open);
-  menu.setAttribute('aria-expanded',open);
-  menu.setAttribute('aria-label',open?'Close menu':'Open menu');
-}
+const chat=$('#chat'),quick=$('#quick');
 function chatState(open){
   quick.hidden=!open;
   chat.setAttribute('aria-expanded',open);
   chat.setAttribute('aria-label',open?'Close portfolio guide':'Open portfolio guide');
   $('use',chat).setAttribute('href',open?'#close':'#bubble');
 }
-menu.onclick=()=>menuState(!$('.bar').classList.contains('expanded'));
 chat.onclick=()=>chatState(quick.hidden);
 document.addEventListener('click',e=>{
-  if(!menu.contains(e.target)) menuState(false);
   if(!chat.contains(e.target) && (!quick.contains(e.target) || e.target.closest('a'))) chatState(false);
 });
 document.addEventListener('keydown',e=>{
   if(e.key==='Escape'){
     if(!quick.hidden){chatState(false);chat.focus()}
-    if($('.bar').classList.contains('expanded')){menuState(false);menu.focus()}
   }
 });
 const email=$('.address a').textContent;
@@ -460,22 +440,19 @@ $$('.suggestions button').forEach(b=>b.onclick=()=>reply(b.textContent));
 $('#dismiss').onclick=()=>{chatState(false);chat.focus()};
 
 // Timed scroll positions are calculated from the rendered layout so the same tour
-// works at different sizes, with a continuous card sequence on smaller screens.
+// keeps the same five-panel transition and six-card flight at every width.
 function tourCues(){
   const d=dimensions,h=innerHeight;
   const max=document.documentElement.scrollHeight-h;
-  const at=(sel,portion=.19)=>topOf($(sel))-h*portion;
+  const inset=$('.bar').getBoundingClientRect().bottom+10;
+  const at=(sel,portion=.19)=>topOf($(sel))-Math.max(inset,h*portion);
   const cues=[
-    [0,0],[3.2,0],[4,d.split*.25],[5.6,d.split*.69],[7,at('#education .heading',.54)],
+    [0,0],[3.2,0],[4,d.split*.25],[5.6,d.split*.69],[7,at('#education .heading',innerWidth<=709 && innerWidth<h ? .39 : .54)],
     [8.7,at('#education .heading',.24)],[10,at('.moment',.29)],
     [12,at('.moment:nth-child(2)',.3)],[14.35,at('.moment:last-child',.21)],
     [16.6,at('#showcase .heading',.33)]
   ];
-  if(stageMode){
-    cues.push([17.85,d.start],[19,d.start+d.travel*.09],[25.65,d.start+d.travel],[26.1,d.start+d.travel]);
-  }else{
-    cues.push([17.55,at('#showcase .heading',.16)],[25.55,topOf(extra)-.68*h]);
-  }
+  cues.push([17.85,d.start],[19,d.start+d.travel*.09],[25.65,d.start+d.travel],[26.1,d.start+d.travel]);
   cues.push([27.6,topOf(extra)+extra.offsetHeight-h*.67],
     [29,at('#about .heading')],[31,at('.biography')],[33.25,at('#certifications .heading',.7)],
     [35.65,at('#certifications .heading',.18)],[37.45,at('#skills .heading',.56)],
@@ -495,13 +472,14 @@ function stopTour(){
 }
 function playTour(){
   if(tour||paused) return;
-  menuState(false);chatState(false);
+  chatState(false);
   if(currentFilter!=='all'){
     filterButtons.forEach(b=>b.setAttribute('aria-pressed',b.dataset.filter==='all'));
     displayProjects('all');
   }
   window.scrollTo({top:0,behavior:'instant'});
   root.classList.add('touring');
+  requestSky();
   stopButton.hidden=false;
   if(document.activeElement===tourButton) stopButton.focus({preventScroll:true});
   opening(true);
@@ -532,15 +510,14 @@ for(const name of ['wheel','touchstart','pointerdown','keydown']){
     if(tour && (name==='keydown'||!stopButton.contains(e.target))) stopTour();
   },{passive:true,capture:true});
 }
-function rebuild(){
-  stopTour();makePanes();setMotion();sizeSky();
-}
 window.addEventListener('scroll',requestScroll,{passive:true});
 window.addEventListener('resize',()=>{
-  if(innerWidth!==skyW||Math.abs(innerHeight-skyH)>150){sizeSky();stopTour()}
+  const rotated=innerWidth!==skyW;
+  if(rotated||Math.abs(innerHeight-skyH)>150) sizeSky();
   measure();
+  if(tour && rotated) tour.cues=tourCues();
 });
-for(const query of [narrow,lightMode,compact]) query.addEventListener('change',rebuild);
+lightMode.addEventListener('change',sizeSky);
 if('ResizeObserver' in window) new ResizeObserver(measure).observe(document.body);
 document.addEventListener('visibilitychange',()=>{
   if(document.hidden){stopTour();endOpening()}
