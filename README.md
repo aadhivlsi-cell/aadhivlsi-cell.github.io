@@ -15,7 +15,17 @@ There is no package installation or build step. Any static host can serve this d
 - `styles.css` defines the desktop and mobile layouts.
 - `assets/` contains the original portrait, generated smoke background, logo, local fonts and font licenses. The SVG clipping path in the HTML follows this specific portrait.
 
-The email form prepares a draft in the visitor’s email app. Visitors review and send it themselves. The site does not store or forward form entries. The motion switch saves the visitor’s preference on their device. On desktop, the introduction runs once per tab session. On phones, the homepage opens directly, with a single portrait and a static background. Visitors who prefer reduced motion start with animations paused.
+## Motion and playback
+
+[Open the portfolio](https://aadhivlsi-cell.github.io/) or [play the one-minute tour](https://aadhivlsi-cell.github.io/?tour=1).
+
+Press **Play tour** to run the introduction, the glass transition, education timeline, project fly-in and the remaining sections through the portfolio guide. Scrolling, tapping or pressing a key ends playback. Visitors can always scroll at their own pace. The pause button stores a motion preference on the device. Reduced-motion settings disable automatic playback.
+
+The desktop layout uses a sticky project grid. Small screens use a shorter opening, three glass pieces, lightweight particle rendering during scrolling and a single or double column layout. The portrait, fonts and artwork are local. The page does not load a video player.
+
+## Contact and privacy
+
+The email form prepares a draft in the visitor’s email app. Visitors review and send it themselves. The site does not store or forward form entries. The portfolio guide matches questions to information in the site. Its conversation is held in the page until reload.
 
 ## Publishing
 

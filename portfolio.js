@@ -7,17 +7,30 @@ const lightMode = matchMedia('(max-width: 1060px), (pointer: coarse)');
 const clamp = n => Math.max(0, Math.min(1, n));
 const read = (key, store) => { try { return store.getItem(key); } catch { return null; } };
 const save = (key, value, store) => { try { store.setItem(key, value); } catch {} };
-let paused = reduce.matches;
-try {
-  paused ||= read('portfolio-pause', localStorage) === 'yes';
-  if(!lightMode.matches && !paused && !location.hash && !read('portfolio-seen', sessionStorage)){
-    $('#intro').hidden = false;
-    save('portfolio-seen', 'yes', sessionStorage);
-    setTimeout(() => $('#intro').hidden = true, 1550);
-  }
-} catch { /* Browsing with storage disabled still shows the page. */ }
+// The portrait and lettering move together until the seams split.
+const root = document.documentElement;
+const intro = $('#intro'), flare = $('#flare'), tourButton = $('#tour'), stopButton = $('#stop');
+const hero = $('.hero'), copy = $('.hero-copy'), navLinks = $$('#links a');
+const runway = $('.runway'), stage = $('.project-stage'), work=$('#work'), extra=$('#extras');
+const timeline = $('.timeline');
+const compact = matchMedia('(max-width: 1060px), (max-height: 645px), (pointer: coarse)');
+let paused = reduce.matches, tour = null, openingTimer, frame, queued = false;
+try { paused ||= read('portfolio-pause',localStorage)==='yes'; } catch {}
+function endOpening(){
+  clearTimeout(openingTimer);
+  intro.hidden = flare.hidden = true;
+  root.classList.remove('opening','short');
+}
+function opening(full=false){
+  endOpening();
+  if(paused || (!full && (location.hash || scrollY>2))) return;
+  const short=lightMode.matches&&!full;
+  root.classList.toggle('short',short);
+  intro.hidden = flare.hidden = false;
+  root.classList.add('opening');
+  openingTimer=setTimeout(endOpening,short?1100:2600);
+}
 
-// Use an SVG outline on a single layer for phones. Only larger screens split the picture on scroll.
 const glass = $('.glass');
 const source = $('.pane', glass).cloneNode(true);
 const cuts = [
@@ -34,11 +47,14 @@ const mobileCuts = [
   'M1 494 Q1 485 25 489 L459 555 Q479 559 455 559 H40 Q1 559 1 540Z',
   'M1 260 Q1 249 17 250 L176 263 Q199 266 185 281 L75 480 Q69 494 44 489 L22 486 Q1 483 1 474Z'
 ];
-const offset = [[-38,-14,-9],[31,-19,9],[42,19,14],[-8,30,-13],[50,-32,20]];
-let panes, heroHeight;
+const offset = [[-55,-18,-7],[49,-42,10],[72,17,11],[-8,56,-9],[49,-50,25]];
+const phoneOffset = [[-57,-12,-11],[67,-20,12],[-40,45,-11]];
+let panes = [], dimensions, activeSection = -2, previousAmount=-1, previousProgress=-1;
+let cards=[], visibleCards=[], sectionY=[], currentFilter='all', stageMode=false;
 function makePanes(){
-  const shapes = narrow.matches ? mobileCuts : cuts;
-  const defs = lightMode.matches ? '' : shapes.map((d,i) => `<clipPath id="cut${i}" clipPathUnits="objectBoundingBox"><path transform="scale(.001 .001785714286)" d="${d}"/></clipPath>`).join('');
+  // On narrow screens, three clipped layers share the one decoded portrait.
+  const shapes = narrow.matches ? [mobileCuts[0],mobileCuts[1]+mobileCuts[4],mobileCuts[2]+mobileCuts[3]] : cuts;
+  const defs = shapes.map((d,i) => `<clipPath id="cut${i}" clipPathUnits="objectBoundingBox"><path transform="scale(.001 .001785714286)" d="${d}"/></clipPath>`).join('');
   glass.innerHTML = `<svg class="defs"><defs>${defs}
     <linearGradient id="edge" x1="0" y1="0" x2="1" y2=".3">
       <stop stop-color="#51c5ff"/><stop offset=".21" stop-color="#e2eaff" stop-opacity=".27"/>
@@ -49,153 +65,191 @@ function makePanes(){
       <stop offset=".5" stop-color="#5be0ff"/><stop offset=".8" stop-color="#279af9"/><stop offset="1" stop-color="#ffacc7"/>
     </linearGradient>
   </defs></svg>`;
-  if(lightMode.matches){
-    const pane = source.cloneNode(true);
-    const seams = narrow.matches
-      ? 'M0 247 L201 264 L1000 245 M201 264 L71 495 M0 484 L495 560'
-      : 'M550 0 L605 385 L435 560 M605 385 L870 560 M876 0 L1000 95';
-    const beam = narrow.matches ? 'M71 495 L1000 435' : 'M605 385 L1000 304';
-    pane.insertAdjacentHTML('beforeend', `<svg class="rim" viewBox="0 0 1000 560" preserveAspectRatio="none">
-      <rect x="1" y="1" width="998" height="558" rx="24" ry="13" stroke="url(#edge)" vector-effect="non-scaling-stroke"/>
-      <path d="${seams} ${beam}" stroke="#0b0a1e" style="stroke-width:3.6" vector-effect="non-scaling-stroke"/>
-      <path d="${seams}" stroke="url(#edge)" vector-effect="non-scaling-stroke"/>
-      <path d="${beam}" stroke="url(#shine)" style="stroke-width:1.7" vector-effect="non-scaling-stroke"/>
-    </svg>`);
-    glass.append(pane);
-    panes = [];
-    return;
-  }
   panes = shapes.map((d,i) => {
     const pane = source.cloneNode(true);
     pane.style.clipPath = 'url(#cut'+i+')';
     const beam = narrow.matches ? 'M103 492 L987 436' : 'M609 382 L995 305';
     pane.insertAdjacentHTML('beforeend', `<svg class="rim" viewBox="0 0 1000 560" preserveAspectRatio="none">
       <path d="${d}" stroke="url(#edge)" vector-effect="non-scaling-stroke"/>
-      ${(i===1||i===2)?`<path d="${beam}" stroke="url(#shine)" style="stroke-width:4;filter:drop-shadow(0 0 4px #0797ff)"/>`:''}
+      ${(i===1||i===2)?`<path d="${beam}" stroke="url(#shine)" style="stroke-width:4"/>`:''}
     </svg>`);
     glass.append(pane);
     return pane;
   });
+  previousAmount=-1;
 }
-makePanes();
-const copy = $('.hero-copy');
-const navLinks = $$('#links a');
-let sections = [], queued = false;
-let previousAmount = -1, activeSection = -2;
-function onScroll(){
-  queued = false;
-  const amount = paused || lightMode.matches ? 0 : clamp(scrollY / (heroHeight * .88));
-  if(amount !== previousAmount){
-    previousAmount = amount;
-    const flight = amount * amount;
-    panes.forEach((pane,i) => {
-      const [x,y,r] = offset[i];
-      pane.style.transform = amount ? `translate(${x*flight}%,${y*flight}%) rotate(${r*flight}deg)` : '';
-    });
-    copy.style.transform = amount ? `translate(${-38*flight}%,${-23*flight}%) rotate(${-9*flight}deg)` : '';
-    copy.style.opacity = 1 - clamp((amount-.19)*2.2);
-    copy.style.visibility = amount>.71 ? 'hidden' : '';
-    glass.style.opacity = 1 - clamp((amount-.62)*2.7);
-  }
-  const threshold = scrollY + innerHeight * .37;
-  let active = sections.length - 1;
-  while(active >= 0 && sections[active] > threshold) active--;
-  if(active === activeSection) return;
-  activeSection = active;
-  navLinks.forEach((link,i) => {
-    if(i===active) link.setAttribute('aria-current','location');
-    else link.removeAttribute('aria-current');
+function breakGlass(t){
+  if(t===previousAmount) return;
+  previousAmount=t;
+  const a=t*t*(1.8-.8*t), moves=narrow.matches?phoneOffset:offset;
+  panes.forEach((pane,i)=>{
+    const [x,y,r]=moves[i];
+    const transform=t?`translate3d(${x*a}%,${y*a}%,0) rotate(${r*a}deg)`:'';
+    pane.style.transform=transform;
+    if(!i){
+      // Copy is in a separate accessible layer. Match its transform origin to the pane.
+      copy.style.transform=t?`translate3d(${x*a*dimensions.heroW/100}px,${y*a*dimensions.heroH/100}px,0) rotate(${r*a}deg)`:'';
+    }
   });
+  copy.style.opacity=1-clamp((t-.59)*3.3);
+  copy.style.visibility=t>.9?'hidden':'';
+  glass.style.opacity=1-clamp((t-.7)*3.34);
+  const meta=$('.hero-meta');
+  meta.style.opacity=1-clamp(t*6);
+  meta.style.visibility=t>=1/6?'hidden':'';
+}
+
+// Project cards advance out of the vanishing point, orbit the viewer, then dock by row.
+const smooth = n => (n=clamp(n),n*n*(3-2*n));
+const mix = (a,b,k) => a+(b-a)*k;
+function flyCards(progress){
+  if(previousProgress===progress) return;
+  previousProgress=progress;
+  const landed=progress>=1;
+  runway.classList.toggle('flying', !landed);
+  for(const [i,card] of cards.entries()){
+    if(landed){
+      card.style.transform=card.style.opacity=card.style.zIndex=card.style.pointerEvents='';
+      continue;
+    }
+    const seat=dimensions.seats[i];
+    const offset=i/Math.max(1,cards.length-1);
+    const time=progress*1.79-offset*.79;
+    const approach=clamp(time/.69);
+    const landing=smooth((time-.69)/.31);
+    const angle=mix(-Math.PI,0,smooth(approach));
+    const radius=dimensions.gridW*.49;
+    const x=radius*Math.cos(angle)*Math.sin(approach*Math.PI*.76)*1.38;
+    const y=dimensions.gridH*(.12*Math.sin(2*angle)+.07);
+    const scale=.125+Math.pow(approach,2.1)*1.08;
+    const turn=Math.sin(angle*2)*41-16*approach;
+    const opacity=clamp((time+.12)*6);
+    card.style.opacity=opacity;
+    card.style.zIndex=String(Math.round(scale*100));
+    card.style.pointerEvents=landing>.93?'auto':'none';
+    card.style.transform=`translate3d(${(seat.x+x)*(1-landing)}px,${(seat.y+y)*(1-landing)}px,0) perspective(870px) rotateY(${turn*(1-landing)}deg) rotateZ(${-4*Math.sin(angle)*(1-landing)}deg) scale(${mix(scale,1,landing)})`;
+  }
+}
+function renderScroll(){
+  queued=false;
+  const y=scrollY, d=dimensions;
+  if(!d) return;
+  if(y>3 && !intro.hidden) endOpening();
+  breakGlass(paused?0:clamp(y/d.split));
+  const progress=stageMode?clamp((y-d.start)/(d.travel-3)):1;
+  flyCards(progress);
+  const lineProgress=paused?1:clamp((y+innerHeight*.6-d.line)/d.lineLength);
+  if(timeline.style.getPropertyValue('--progress')!==String(lineProgress))
+    timeline.style.setProperty('--progress',lineProgress);
+  for(const item of visibleCards){
+    const t=paused?1:smooth((y+innerHeight-item.top)/Math.min(innerHeight*.29,255));
+    if(t===item.t) continue;
+    item.t=t;
+    const delta=1-t;
+    item.element.style.transform=t===1?'':`perspective(760px) translate3d(${delta*item.side*62}%,${delta*34}%,${-330*delta}px) rotateY(${delta*item.side*-46}deg)`;
+    item.element.style.opacity=.14+.86*t;
+  }
+  const threshold=y+innerHeight*.37;
+  let active=sectionY.length-1;
+  while(active>=0 && sectionY[active]>threshold) active--;
+  if(active!==activeSection){
+    activeSection=active;
+    navLinks.forEach((link,i)=>{
+      if(i===active) link.setAttribute('aria-current','location');
+      else link.removeAttribute('aria-current');
+    });
+  }
+  if(lightMode.matches&&!paused) requestSky();
 }
 function requestScroll(){
-  if(!queued) requestAnimationFrame(onScroll);
-  queued = true;
+  if(!queued) requestAnimationFrame(renderScroll);
+  queued=true;
 }
+const topOf = el=>el.getBoundingClientRect().top+scrollY;
 function measure(){
-  heroHeight = $('.hero').offsetHeight;
-  sections = [...navLinks.map(link=>link.hash),'#contact'].map(id=>$(id).offsetTop);
+  const pin=parseFloat(getComputedStyle(stage).top)||0;
+  const travel=stageMode?Math.max(10,runway.offsetHeight-stage.offsetHeight):0;
+  const gridW=work.offsetWidth,gridH=work.offsetHeight;
+  dimensions={
+    heroW:hero.offsetWidth,heroH:hero.offsetHeight,split:hero.offsetHeight*1.05,
+    start:topOf(runway)-pin,travel,gridW,gridH,
+    seats:cards.map(el=>({x:(gridW-el.offsetWidth)/2-el.offsetLeft,y:(gridH-el.offsetHeight)/2-el.offsetTop})),
+    line:topOf(timeline),lineLength:timeline.offsetHeight
+  };
+  copy.style.transformOrigin=`${hero.offsetWidth/2-copy.offsetLeft}px ${hero.offsetHeight/2-copy.offsetTop}px`;
+  sectionY=['#education','#showcase','#about','#certifications','#skills','#contact'].map(id=>topOf($(id)));
+  visibleCards=$$('.project',stageMode?extra:$('#showcase')).map((element,i)=>({
+    element,top:topOf(element.offsetParent)+element.offsetTop,side:i%2?1:-1,t:-1
+  }));
+  previousAmount=previousProgress=-1;
   requestScroll();
 }
-window.addEventListener('scroll',requestScroll,{passive:true});
-function layoutChanged(){
-  previousAmount = -1;
-  makePanes();
-  measure();
-  sizeSky();
-  setMotion();
-}
-narrow.addEventListener('change',layoutChanged);
-lightMode.addEventListener('change',layoutChanged);
-new ResizeObserver(measure).observe(document.body);
-window.addEventListener('resize',measure);
-measure();
 
-// A depth field of embers, with soft lights cached as small sprites.
-const canvas = $('#embers'), ctx = canvas.getContext('2d');
-const sprite = document.createElement('canvas');
-sprite.width = sprite.height = 96;
-const brush = sprite.getContext('2d');
-const light = brush.createRadialGradient(48,48,0,48,48,48);
-[[0,'#ffebcf'],[.06,'#ff9d9c'],[.15,'#ff2647d9'],[.32,'#fc134447'],[.66,'#f3153820'],[1,'#e4094600']].forEach(([n,color])=>light.addColorStop(n,color));
+// Render cached light sprites. Touch devices repaint only during movement.
+const canvas=$('#embers'), ctx=canvas.getContext('2d');
+const sprite=document.createElement('canvas');
+sprite.width=sprite.height=96;
+const brush=sprite.getContext('2d'), light=brush.createRadialGradient(48,48,0,48,48,48);
+[[0,'#ffffff'],[.07,'#fff1ee'],[.13,'#ff777c'],[.24,'#ff143bd9'],[.45,'#fd174e61'],[.69,'#ed114321'],[1,'#e4094600']].forEach(([n,color])=>light.addColorStop(n,color));
 brush.fillStyle=light;brush.fillRect(0,0,96,96);
-let dots = [], frame, before = 0, previousY = 0;
+let dots=[], before=0, previousY=0, speed=0, skyW=0, skyH=0;
 function sizeSky(){
-  if(lightMode.matches){
-    if(canvas.width) canvas.width = canvas.height = 0;
-    dots=[];return;
-  }
-  const ratio = Math.min(1.6,devicePixelRatio);
-  canvas.width = innerWidth * ratio;canvas.height = innerHeight * ratio;
+  const mobile=lightMode.matches;
+  if(!ctx) return;
+  const ratio=mobile?1:Math.min(1.3,devicePixelRatio);
+  skyW=innerWidth;skyH=innerHeight;
+  canvas.width=skyW*ratio;canvas.height=skyH*ratio;
   ctx.setTransform(ratio,0,0,ratio,0,0);
-  dots = Array.from({length:Math.min(610,Math.max(150,innerWidth*innerHeight/2450))},(_,i)=>({
-    x:Math.random()-.5,y:Math.random()-.5,z:Math.random()*1.45+.23,
-    r:i%13===0 ? Math.random()*6+4 : Math.random()*1.45+.42,angle:Math.random()*Math.PI*2
+  const n=mobile?110:Math.min(820,Math.max(360,skyW*skyH/1610));
+  dots=Array.from({length:n},(_,i)=>({
+    x:Math.random()-.5,y:Math.random()-.5,z:Math.random()*1.49+.2,
+    r:i%12===0?Math.random()*4+3:Math.random()*1.3+.45,angle:Math.random()*Math.PI*2
   }));
+  previousY=scrollY;
   drawSky(performance.now(),true);
 }
+function requestSky(){
+  if(!frame&&!document.hidden&&!paused&&ctx) frame=requestAnimationFrame(t=>{frame=0;drawSky(t)});
+}
 function drawSky(now,once=false){
-  if(lightMode.matches || (!once && (paused || document.hidden))) return;
-  if(!once) frame=requestAnimationFrame(t=>drawSky(t));
-  const dt= Math.min(50, now-before);
-  if(dt<32 && !once) return;
+  if(!once&&(paused||document.hidden)) return;
+  const mobile=lightMode.matches, dt=Math.min(65,now-before);
+  if(!once&&dt<(mobile?40:30)){requestSky();return}
   before=now;
-  const velocity=Math.max(-.1,Math.min(.1,(scrollY-previousY)*.0003));
+  const dy=scrollY-previousY;
+  speed=Math.min(1,speed*.68+Math.abs(dy)*.018);
   previousY=scrollY;
-  const w=innerWidth,h=innerHeight;
+  const w=skyW,h=skyH;
   ctx.clearRect(0,0,w,h);
   for(const p of dots){
-    if(!paused) p.z-=dt*.00004+velocity;
-    if(p.z<.2) {p.z+=1.45;p.x=Math.random()-.5;p.y=Math.random()-.5}
-    if(p.z>1.65) p.z-=1.45;
-    const x=w*(.5+p.x/p.z), y=h*(.5+p.y/p.z);
-    if(x < -60 || x > w+60 || y < -60 || y > h+60) continue;
-    const size=Math.min(p.r*6/p.z,80);
-    ctx.globalAlpha=(.67+.3*Math.sin(now*.0013+p.angle))*Math.min(1,(1.67-p.z)*4);
-    ctx.drawImage(sprite,x-size/2,y-size/2,size,size);
-    if(p.r<2){
-      ctx.fillStyle='#ff5768';ctx.beginPath();ctx.arc(x,y,Math.min(2,p.r*.7/p.z),0,Math.PI*2);ctx.fill();
+    if(!paused) p.z-=dt*.000055+Math.max(-.15,Math.min(.15,dy*.00078));
+    if(p.z<.2) {p.z+=1.49;p.x=Math.random()-.5;p.y=Math.random()-.5}
+    if(p.z>1.69) p.z-=1.49;
+    const x=w*(.5+p.x/p.z),y=h*(.5+p.y/p.z);
+    if(x< -60||x>w+60||y< -60||y>h+60) continue;
+    const size=Math.min(p.r*(mobile?5.5:8)/p.z,mobile?46:115);
+    ctx.globalAlpha=(.74+.26*Math.sin(now*.0013+p.angle))*Math.min(1,(1.7-p.z)*3.4);
+    if(!mobile&&speed>.12&&size<20){
+      ctx.beginPath();ctx.lineWidth=Math.max(.7,size*.16);
+      ctx.strokeStyle='#ff41699e';ctx.moveTo(x,y);
+      ctx.lineTo(x+(w/2-x)*.047*speed,y+(h/2-y)*.047*speed);ctx.stroke();
     }
+    ctx.drawImage(sprite,x-size/2,y-size/2,size,size);
   }
+  if(!mobile||speed>.08) requestSky();
 }
 function setMotion(){
-  cancelAnimationFrame(frame);
-  document.documentElement.classList.toggle('still',paused);
+  cancelAnimationFrame(frame);frame=0;
+  root.classList.toggle('still',paused);
+  if(paused){endOpening();stopTour()}
   const label=paused?'Play animations':'Pause animations';
   $('#motion').setAttribute('aria-label',label);
   $('#motion').title=label;
   $('#motion path').setAttribute('d',paused?'M6 4l13 8-13 8Z':'M8 5v14m8-14v14');
-  requestScroll();
-  if(!lightMode.matches && !paused && !document.hidden) frame=requestAnimationFrame(t=>drawSky(t));
+  tourButton.hidden=paused;
+  displayProjects(currentFilter);
+  requestSky();
 }
-sizeSky();setMotion();
-window.addEventListener('resize',()=>{if(!lightMode.matches) sizeSky()});
-document.addEventListener('visibilitychange',setMotion);
-reduce.addEventListener('change',e=>{paused=e.matches;setMotion()});
-$('#motion').onclick=()=>{
-  paused=!paused;
-  try{save('portfolio-pause',paused?'yes':'no',localStorage)}catch{}
-  setMotion();
-};
 
 // Each project uses an original, schematic illustration.
 const projects = [
@@ -235,13 +289,29 @@ function artwork(p){
 }
 const modal=$('#detail');
 let visible=projects, current;
+const steps=[
+  ['Input','AI','Motion'],['Measure','Monitor','Protect'],['Sense','Process','Report'],
+  ['Measure','Connect','Display'],['ESP32','Signal','Servo'],['Voice','Offline AI','Reply'],
+  ['Rain','Detect','Cover'],['Moisture','Control','Water']
+];
 function displayProjects(filter='all'){
+  currentFilter=filter;
   visible=projects.filter(p=>filter==='all'||p.type===filter);
-  $('#work').innerHTML=visible.map((p,i)=>`<button class="surface project" data-idx="${i}" aria-haspopup="dialog" style="--delay:${i%3*90}ms">
-    ${artwork(p)}<span class="kicker">${p.type} project</span><strong>${p.name}</strong>
-    <span class="caption">${p.caption}</span><span class="bottom">${p.focus}<i aria-hidden="true">+</i></span>
-  </button>`).join('');
-  if(observer) $$('.project').forEach(el=>observer.observe(el));
+  stageMode=!compact.matches&&!paused&&filter==='all';
+  runway.classList.toggle('pinned',stageMode);
+  const markup=visible.map((p,i)=>{
+    const flow=steps[projects.indexOf(p)];
+    return `<button class="surface project" data-idx="${i}" aria-haspopup="dialog">
+      <span class="kicker">${p.type} project</span><strong>${p.name}</strong>
+      <span class="caption">${p.caption}</span>
+      <span class="diagram" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#chip"/></svg>${artwork(p)}<svg viewBox="0 0 24 24"><path d="M2 12h4l2-6 4 12 4-12 2 6h4"/></svg></span>
+      <span class="bottom">${flow.map(x=>`<span>${x}</span>`).join('')}<i aria-hidden="true">+</i></span>
+    </button>`
+  });
+  work.innerHTML=markup.slice(0,6).join('');
+  extra.innerHTML=markup.slice(6).join('');
+  extra.hidden=!extra.children.length;
+  cards=stageMode?$$('.project',work):[];
   $('#result').textContent=visible.length+' projects shown';
   measure();
 }
@@ -256,19 +326,26 @@ function showProject(i){
 const observer='IntersectionObserver' in window ? new IntersectionObserver(entries=>{
   for(const {isIntersecting,target} of entries){
     if(!isIntersecting) continue;
-    if(!paused && !lightMode.matches) target.classList.add('enter');
-    else if(!paused && target.classList.contains('project')) target.classList.add('enter');
+    if(!paused) target.classList.add('enter');
     observer.unobserve(target);
   }
 },{threshold:.06}) : null;
 $$('.reveal').forEach(el=>observer?.observe(el));
-displayProjects();
-$$('[data-filter]').forEach(button=>button.addEventListener('click',()=>{
-  $$('[data-filter]').forEach(b=>b.setAttribute('aria-pressed',b===button));
+const filterButtons=$$('[data-filter]');
+filterButtons.forEach(button=>button.addEventListener('click',()=>{
+  filterButtons.forEach(b=>b.setAttribute('aria-pressed',b===button));
   displayProjects(button.dataset.filter);
+  const settled=stageMode?dimensions.start+dimensions.travel:topOf(runway)-$('.bar').getBoundingClientRect().bottom-18;
+  window.scrollTo({top:settled,behavior:'instant'});
+  renderScroll();
 }));
-$('#work').addEventListener('click',e=>{
-  const card=e.target.closest('button');
+$('#showcase').addEventListener('focusin',e=>{
+  if(stageMode&&e.target.closest('.project')&&previousProgress<1){
+    window.scrollTo({top:dimensions.start+dimensions.travel,behavior:'instant'});
+  }
+});
+$('#showcase').addEventListener('click',e=>{
+  const card=e.target.closest('button.project');
   if(card) showProject(Number(card.dataset.idx));
 });
 $('.next').onclick=()=>showProject((visible.indexOf(current)+1)%visible.length);
@@ -294,7 +371,7 @@ function menuState(open){
 function chatState(open){
   quick.hidden=!open;
   chat.setAttribute('aria-expanded',open);
-  chat.setAttribute('aria-label',open?'Close quick contact':'Open quick contact');
+  chat.setAttribute('aria-label',open?'Close portfolio guide':'Open portfolio guide');
   $('use',chat).setAttribute('href',open?'#close':'#bubble');
 }
 menu.onclick=()=>menuState(!$('.bar').classList.contains('expanded'));
@@ -330,3 +407,154 @@ form.addEventListener('submit',e=>{
 });
 $('textarea').oninput=e=>e.target.setCustomValidity('');
 
+
+// A local guide uses only the public page content. No messages leave the browser.
+const log=$('.log'), question=$('#ask input');
+function reply(q){
+  const text=q.toLowerCase().trim();
+  if(!text) return;
+  const add=(body,from='guide')=>{
+    const bubble=document.createElement('p');
+    bubble.className=from;
+    bubble.textContent=body;
+    log.append(bubble);
+    return bubble;
+  };
+  add(q.trim(),'visitor');
+  const answers=[
+    [/fury|humanoid/,0],[/battery|bms/,1],[/worker/,2],[/energy/,3],[/servo|esp32/,4],
+    [/voice|assistant/,5],[/rain|clothes/,6],[/plant|irrigat/,7]
+  ];
+  const found=answers.find(([re])=>re.test(text));
+  let body, id, label;
+  if(/mail|contact|connect|linkedin|github|hire|talk|reach|phone/.test(text)){
+    body='Email Kaviyarasu at '+email+'. You can also find his LinkedIn and GitHub profiles in the footer.';id='contact';label='Get in touch';
+  }else if(found){
+    body=projects[found[1]].detail.replace('my AI humanoid robot project', 'Kaviyarasu’s AI humanoid robot project').replace('I’m exploring','He is exploring').replace('I use','Kaviyarasu uses').replace('I wanted','Kaviyarasu wanted');id='projects';label='See projects';
+  }else if(/intern|experience|inox|pcs/.test(text)){
+    body='Kaviyarasu has internship experience in instrumentation engineering at INOX Air Products and in IoT and embedded systems at PCS Software Solutions.';id='education';label='View experience';
+  }else if(/school|educat|study|degree|university|college|vlsi|academic/.test(text)){
+    body='Kaviyarasu is studying for a B.E. in VLSI Design and Technology at Muthayammal Engineering College, Rasipuram, from 2024 to 2028.';id='education';label='View education';
+  }else if(/certif|course|training|nptel/.test(text)){
+    body='His training includes NPTEL’s Introduction to Internet of Things, PLC and control valves, and an AICTE / EduSkills robotics internship.';id='certifications';label='View training';
+  }else if(/skill|stack|python|program|verilog|vhdl|fpga|language|tool|arduino|hardware/.test(text)){
+    body='Kaviyarasu uses Python, Verilog and VHDL. He works with Arduino, ESP boards, Raspberry Pi and Xilinx FPGAs.';id='skills';label='View all skills';
+  }else if(/project|robot|build|iot|work/.test(text)){
+    body='His eight projects include FURY V6, a battery protection system, an offline voice assistant and automatic irrigation. Ask about one by name.';id='projects';label='Explore projects';
+  }else if(/about|who|location|where|salem|kaviyarasu/.test(text)){
+    body='Kaviyarasu is an electronics engineering student from Salem, Tamil Nadu. He builds robots and connected devices.';id='about';label='About Kaviyarasu';
+  }else{
+    body='I can answer questions about Kaviyarasu’s portfolio. Try “What is FURY V6?” or “Where did he intern?”';
+  }
+  const answer=add(body);
+  if(id){
+    const link=document.createElement('a');
+    link.href='#'+id;link.textContent=label+' ↗';
+    answer.append(link);
+  }
+  question.value='';
+  log.scrollTop=log.scrollHeight;
+}
+$('#ask').onsubmit=e=>{e.preventDefault();reply(question.value)};
+$$('.suggestions button').forEach(b=>b.onclick=()=>reply(b.textContent));
+$('#dismiss').onclick=()=>{chatState(false);chat.focus()};
+
+// Timed scroll positions are calculated from the rendered layout so the same tour
+// works at different sizes, with a continuous card sequence on smaller screens.
+function tourCues(){
+  const d=dimensions,h=innerHeight;
+  const max=document.documentElement.scrollHeight-h;
+  const at=(sel,portion=.19)=>topOf($(sel))-h*portion;
+  const cues=[
+    [0,0],[3.2,0],[4,d.split*.25],[5.6,d.split*.69],[7,at('#education .heading',.54)],
+    [8.7,at('#education .heading',.24)],[10,at('.moment',.29)],
+    [12,at('.moment:nth-child(2)',.3)],[14.35,at('.moment:last-child',.21)],
+    [16.6,at('#showcase .heading',.33)]
+  ];
+  if(stageMode){
+    cues.push([17.85,d.start],[19,d.start+d.travel*.09],[25.65,d.start+d.travel],[26.1,d.start+d.travel]);
+  }else{
+    cues.push([17.55,at('#showcase .heading',.16)],[25.55,topOf(extra)-.68*h]);
+  }
+  cues.push([27.6,topOf(extra)+extra.offsetHeight-h*.67],
+    [29,at('#about .heading')],[31,at('.biography')],[33.25,at('#certifications .heading',.7)],
+    [35.65,at('#certifications .heading',.18)],[37.45,at('#skills .heading',.56)],
+    [39.2,at('#skills .heading',.15)],[41.65,at('#stack .heading',.53)],
+    [43.8,at('.tools')],[46.95,at('.focus-grid',.29)],
+    [49.5,at('#contact .heading')],[51,at('#contact-form',.24)],[53.5,max],[60,max]);
+  let last=0;
+  return cues.map(([s,y])=>[s,last=Math.max(last,Math.min(max,y))]);
+}
+function stopTour(){
+  if(!tour) return;
+  cancelAnimationFrame(tour.frame);
+  tour=null;
+  stopButton.hidden=true;
+  root.classList.remove('touring');
+  endOpening();
+}
+function playTour(){
+  if(tour||paused) return;
+  menuState(false);chatState(false);
+  if(currentFilter!=='all'){
+    filterButtons.forEach(b=>b.setAttribute('aria-pressed',b.dataset.filter==='all'));
+    displayProjects('all');
+  }
+  window.scrollTo({top:0,behavior:'instant'});
+  root.classList.add('touring');
+  stopButton.hidden=false;
+  if(document.activeElement===tourButton) stopButton.focus({preventScroll:true});
+  opening(true);
+  measure();
+  const run=tour={cues:tourCues(),start:performance.now(),frame:0,opened:false};
+  document.fonts.ready.then(()=>{if(tour===run){measure();run.cues=tourCues()}});
+  function tick(now){
+    if(tour!==run) return;
+    const t=(now-run.start)/1000;
+    if(t>=60){stopTour();return}
+    const i=run.cues.findIndex(([s])=>s>t);
+    if(i>0){
+      const [s0,a]=run.cues[i-1], [s1,b]=run.cues[i];
+      const k=clamp((t-s0)/(s1-s0));
+      const y=mix(a,b,mix(k,smooth(k),s1-s0>3.5 ? .16 : .52));
+      if(Math.abs(y-scrollY)>.5) window.scrollTo({top:y,behavior:'instant'});
+    }
+    if(t>=56.6&&!run.opened){chatState(true);run.opened=true}
+    run.frame=requestAnimationFrame(tick);
+  }
+  run.frame=requestAnimationFrame(tick);
+}
+tourButton.onclick=playTour;
+stopButton.onclick=stopTour;
+for(const name of ['wheel','touchstart','pointerdown','keydown']){
+  document.addEventListener(name,e=>{
+    if(!intro.hidden) endOpening();
+    if(tour && (name==='keydown'||!stopButton.contains(e.target))) stopTour();
+  },{passive:true,capture:true});
+}
+function rebuild(){
+  stopTour();makePanes();setMotion();sizeSky();
+}
+window.addEventListener('scroll',requestScroll,{passive:true});
+window.addEventListener('resize',()=>{
+  if(innerWidth!==skyW||Math.abs(innerHeight-skyH)>150){sizeSky();stopTour()}
+  measure();
+});
+for(const query of [narrow,lightMode,compact]) query.addEventListener('change',rebuild);
+if('ResizeObserver' in window) new ResizeObserver(measure).observe(document.body);
+document.addEventListener('visibilitychange',()=>{
+  if(document.hidden){stopTour();endOpening()}
+  else requestSky();
+});
+reduce.addEventListener('change',e=>{paused=e.matches;setMotion()});
+$('#motion').onclick=()=>{
+  paused=!paused;
+  try{save('portfolio-pause',paused?'yes':'no',localStorage)}catch{}
+  setMotion();
+};
+makePanes();
+setMotion();
+sizeSky();
+if(!paused && !location.hash && new URLSearchParams(location.search).get('tour')==='1'){
+  playTour();
+}else opening();

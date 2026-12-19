@@ -15,8 +15,8 @@
   <link rel="preload" href="assets/smoke-small.webp" as="image" media="(max-width: 1060px), (pointer: coarse)">
   <meta name="apple-mobile-web-app-title" content="Kaviyarasu S">
   <meta property="og:site_name" content="Kaviyarasu S">
-  <link rel="stylesheet" href="styles.css?v=2">
-  <script src="portfolio.js?v=2" defer></script>
+  <link rel="stylesheet" href="styles.css?v=3">
+  <script src="portfolio.js?v=3" defer></script>
 </head>
 <body>
   <svg class="defs" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -67,6 +67,7 @@
   <canvas id="embers" aria-hidden="true"></canvas>
   <a href="#main" class="skip">Skip to content</a>
   <div id="intro" aria-hidden="true" hidden><div>Building <strong>intelligent</strong><br>embedded systems</div></div>
+  <div id="flare" hidden aria-hidden="true"></div>
   <header class="bar">
     <a class="brand" href="#home"><img src="assets/mark.svg" width="34" height="32" alt="">Kaviyarasu S<span>.</span></a>
     <nav id="links" aria-label="Sections">
@@ -85,6 +86,7 @@
   </header>
   <main id="main">
     <section id="home" aria-labelledby="name">
+      <div class="hero-stage">
       <div class="hero">
         <div class="glass" role="img" aria-label="Portrait of Kaviyarasu S in a black blazer and sunglasses">
           <div class="pane"><div class="scene"><svg class="person" viewBox="0 0 1086 1448"><use href="#portrait"/></svg></div></div>
@@ -102,27 +104,31 @@
       </div>
       <div class="hero-meta">
         <span><svg><use href="#pin"/></svg>Salem, Tamil Nadu, India</span>
-        <a href="#education" class="scroll"><i></i>Scroll to explore</a>
+        <button id="tour" type="button" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M10 8l6 4-6 4Z" fill="currentColor"/></svg>Play tour <b>1 min</b></button>
         <button id="motion" aria-label="Pause animations" title="Pause animations"><svg viewBox="0 0 24 24"><path d="M8 5v14m8-14v14"/></svg></button>
+      </div>
       </div>
     </section>
 
     <section class="block" id="education">
-      <div class="heading reveal"><p>Academic &amp; industry experience</p><h2>Education<span>.</span></h2></div>
+      <div class="heading reveal"><p>Academic background &amp; internships</p><h2>Education<span>.</span></h2></div>
       <div class="timeline">
         <article class="moment reveal">
+          <span class="year" aria-hidden="true">2024</span>
           <div class="node"><svg><use href="#book"/></svg></div>
-          <div class="surface"><p class="kicker">2024 – 2028</p><h3>B.E. in VLSI Design and Technology</h3>
-            <p>Muthayammal Engineering College, Rasipuram</p><small>Department of Electronics Engineering</small>
+          <div class="surface"><p class="kicker">2024 – 2028</p><h3>B.E.</h3>
+            <p>VLSI Design and Technology</p><small>Department of Electronics Engineering<br>Muthayammal Engineering College, Rasipuram</small>
           </div>
         </article>
         <article class="moment reveal">
+          <span class="year" aria-hidden="true">2026</span>
           <div class="node"><svg><use href="#chip"/></svg></div>
           <div class="surface"><p class="kicker">Internship · June 2026</p><h3>PCS Software Solutions</h3>
             <p>IoT and Embedded Systems</p>
           </div>
         </article>
         <article class="moment reveal">
+          <span class="year" aria-hidden="true">INOX</span>
           <div class="node"><svg><use href="#case"/></svg></div>
           <div class="surface"><p class="kicker">Internship</p><h3>INOX Air Products</h3>
             <p>Instrumentation Engineering</p><small>I learned how instrumentation engineers work in an industrial setting.</small>
@@ -131,14 +137,20 @@
       </div>
     </section>
 
-    <section class="block wide" id="projects">
-      <div class="heading reveal"><p>Featured work</p><h2>Projects<span>.</span></h2></div>
+    <section class="block wide" id="showcase" aria-labelledby="work-title">
+      <div class="runway">
+      <span id="projects" aria-hidden="true"></span>
+      <div class="project-stage">
+      <div class="heading reveal"><p>Featured work</p><h2 id="work-title">Projects<span>.</span></h2></div>
       <div class="filters" role="group" aria-label="Filter projects">
         <button data-filter="all" aria-pressed="true">All projects</button>
         <button data-filter="Major" aria-pressed="false">Major</button>
         <button data-filter="Mini" aria-pressed="false">Mini</button>
       </div>
       <div id="work"></div>
+      </div>
+      </div>
+      <div id="extras"></div>
       <p class="sr" id="result" role="status"></p>
       <noscript><p>FURY V6 humanoid robot · Battery management and protection · Industrial worker monitoring · IoT energy monitoring · ESP32 robotics · AI mini assistant · Rain detection and clothes protection · Plant irrigation</p></noscript>
     </section>
@@ -174,7 +186,7 @@
     </section>
 
     <section class="block" id="skills">
-      <div class="heading reveal"><p>Technical skills</p><h2>My tech stack<span>.</span></h2></div>
+      <div class="heading reveal"><p>What I work with</p><h2>Technical skills<span>.</span></h2></div>
       <div class="skills">
         <article class="surface reveal"><svg viewBox="0 0 24 24"><path d="M6 7 1 12l5 5M18 7l5 5-5 5M15 3l-6 18"/></svg><h3>Programming &amp; HDLs</h3><p>Python, Verilog and VHDL</p></article>
         <article class="surface reveal"><svg><use href="#chip"/></svg><h3>Embedded platforms</h3><p>Arduino UNO, ESP32, ESP8266 and Raspberry Pi</p></article>
@@ -182,6 +194,31 @@
         <article class="surface reveal"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="2"/><path d="M7 7q-5 5 0 10M17 7q5 5 0 10M4 4q-8 8 0 16M20 4q8 8 0 16"/></svg><h3>IoT &amp; automation</h3><p>Sensor interfacing, wireless communication, IoT prototyping and PLCs</p></article>
         <article class="surface reveal"><svg viewBox="0 0 24 24"><path d="M5 3v9l7 7h7M12 3v7l7 1M19 3v2"/><circle cx="5" cy="3" r="2"/><circle cx="12" cy="3" r="2"/><circle cx="19" cy="11" r="2"/><circle cx="19" cy="19" r="2"/></svg><h3>Electronics hardware</h3><p>PCB development, circuit design and hardware troubleshooting</p></article>
         <article class="surface reveal"><svg viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M7 21h10m-5-4v4M6 8l3 2-3 2m6 0h5"/></svg><h3>Software tools</h3><p>Arduino IDE, Xilinx Vivado, eSim and Blynk</p></article>
+      </div>
+    </section>
+
+    <section class="block" id="stack">
+      <div class="heading reveal"><p>Languages &amp; tools</p><h2>My tech stack<span>.</span></h2></div>
+      <ul class="tools">
+        <li class="surface reveal" style="--color:#ffd45c;--delay:0ms"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#73bcff" stroke="none" d="M12 1C7 1 7 3 7 6h6v1H4C0 7 0 17 4 17h2v-3q0-3 3-3h6q2 0 2-2V4q0-3-5-3"/><path fill="currentColor" stroke="none" d="M12 23c5 0 5-2 5-5h-6v-1h9c4 0 4-10 0-10h-2v3q0 3-3 3H9q-2 0-2 2v5q0 3 5 3"/><path stroke="#152443" stroke-width="2" d="M10 4h.01M14 20h.01"/></svg>Python</li>
+        <li class="surface reveal" style="--color:#ff8193;--delay:65ms"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M1 16h5V7h6v9h6V7h5"/></svg>Verilog</li>
+        <li class="surface reveal" style="--color:#ba9bff;--delay:130ms"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5q5 7 0 14 10 0 15-7Q15 5 5 5ZM1 8h5M1 16h5m14-4h3"/></svg>VHDL</li>
+        <li class="surface reveal" style="--color:#45e3dd;--delay:195ms"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12C0-7-4 32 12 12S24 31 12 12ZM4 12h3m10 0h3m-1.5-1.5v3"/></svg>Arduino UNO</li>
+        <li class="surface reveal" style="--color:#ff6176;--delay:260ms"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#chip"/></svg>ESP32</li>
+        <li class="surface reveal" style="--color:#86bfff;--delay:325ms"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 8q10-10 20 0M5 12q7-7 14 0M8 16q4-4 8 0"/><circle cx="12" cy="20" r="1"/></svg>ESP8266</li>
+        <li class="surface reveal" style="--color:#ff6198;--delay:390ms"><svg viewBox="0 0 24 24" aria-hidden="true"><path stroke="#8aeaac" d="M12 8Q10 1 4 2q1 6 8 6 7 0 8-6-6-1-8 6Z"/><path d="M12 8c-8-2-10 6-6 9q6 10 12 0c4-3 2-11-6-9ZM8 9q9 7 7 11m1-11q-9 7-7 11"/></svg>Raspberry Pi</li>
+        <li class="surface reveal" style="--color:#77d4ff;--delay:0ms"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M6 8h7v5H6zM17 8v5M6 17h.1m4 0h.1m4 0h.1m4 0h.1"/></svg>Basys 3</li>
+        <li class="surface reveal" style="--color:#ed97ff;--delay:65ms"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1 2 7v10l10 6 10-6V7zM9 8h6l-6 8h6"/></svg>Zynq Z7</li>
+        <li class="surface reveal" style="--color:#5adfca;--delay:130ms"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="3" width="20" height="18" rx="3"/><path d="M3 8h18M9 12l-3 2.5L9 17m6-5 3 2.5-3 2.5"/></svg>Arduino IDE</li>
+        <li class="surface reveal" style="--color:#ffe281;--delay:195ms"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m2 5 5 14h5L22 5h-5l-7 10-3-10z"/></svg>Vivado</li>
+        <li class="surface reveal" style="--color:#64c9ff;--delay:260ms"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12h4l2-6 4 12 4-12 2 6h4"/></svg>eSim</li>
+        <li class="surface reveal" style="--color:#57e5a4;--delay:325ms"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 14a7 7 0 1 1-14 0 7 7 0 1 1 14 0ZM5 14V2m5 12a2 2 0 1 0 4 0 2 2 0 1 0-4 0"/></svg>Blynk</li>
+        <li class="surface reveal" style="--color:#ff945e;--delay:390ms"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M7 7h10M7 11h2m4 0h4M7 17v-2m5 2v-2m5 2v-2"/></svg>PLC</li>
+      </ul>
+      <div class="focus-grid">
+        <article class="surface reveal"><h4>Digital design</h4><ul class="tags"><li>Digital logic</li><li>FPGA development</li><li>Verilog</li><li>VHDL</li></ul></article>
+        <article class="surface reveal"><h4>Embedded systems</h4><ul class="tags"><li>Sensor interfacing</li><li>Wireless communication</li><li>IoT prototyping</li></ul></article>
+        <article class="surface reveal"><h4>Electronics</h4><ul class="tags"><li>Circuit design</li><li>PCB development</li><li>Hardware troubleshooting</li></ul></article>
       </div>
     </section>
 
@@ -207,14 +244,18 @@
     <div><a href="https://github.com/aadhivlsi-cell" target="_blank" rel="noopener">GitHub</a><a href="https://www.linkedin.com/in/kaviyarasu-s-91ab6b338/" target="_blank" rel="noopener">LinkedIn</a><a href="mailto:kaviyarasuvlsi@gmail.com">Email</a></div>
     <a href="#home">Back to top</a>
   </footer>
-  <button id="chat" aria-expanded="false" aria-controls="quick" aria-label="Open quick contact"><svg><use href="#bubble"/></svg></button>
-  <aside id="quick" hidden aria-label="Quick contact">
-    <h3>Let’s talk<span>.</span></h3>
-    <p>Have an idea for an electronics project?</p>
-    <a href="#contact"><svg><use href="#mail"/></svg>Write an email</a>
-    <a href="https://www.linkedin.com/in/kaviyarasu-s-91ab6b338/" target="_blank" rel="noopener"><svg><use href="#linkedin"/></svg>Connect on LinkedIn</a>
-    <button class="copy"><svg><use href="#copy"/></svg>Copy email address</button>
-    <p class="notice" role="status"></p>
+  <button id="stop" hidden type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="1" fill="currentColor"/></svg>Stop tour</button>
+  <button id="chat" aria-expanded="false" aria-controls="quick" aria-label="Open portfolio guide"><svg><use href="#bubble"/></svg></button>
+  <aside id="quick" hidden aria-label="Portfolio guide">
+    <div class="quick-head"><img src="assets/mark.svg" width="25" height="24" alt=""><h3>Portfolio guide</h3><button id="dismiss" aria-label="Close guide"><svg><use href="#close"/></svg></button></div>
+    <div class="log" role="log" aria-label="Conversation">
+      <p>Hi! I’m Kaviyarasu’s portfolio guide. Ask me about his projects, skills, internships or education.</p>
+    </div>
+    <div class="suggestions"><button>Projects</button><button>Skills</button><button>Contact</button></div>
+    <form id="ask">
+      <input aria-label="Ask about Kaviyarasu" placeholder="Ask about Kaviyarasu…" autocomplete="off" maxlength="200" required>
+      <button aria-label="Ask the guide"><svg viewBox="0 0 24 24"><path d="M3 11 21 3l-8 18-3-8zM10 13 21 3"/></svg></button>
+    </form>
   </aside>
   <dialog id="detail" aria-labelledby="detail-title">
     <button class="close" aria-label="Close project"><svg><use href="#close"/></svg></button>
