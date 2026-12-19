@@ -15,8 +15,8 @@
   <link rel="preload" href="assets/smoke-small.webp" as="image" media="(max-width: 1060px), (pointer: coarse)">
   <meta name="apple-mobile-web-app-title" content="Kaviyarasu S">
   <meta property="og:site_name" content="Kaviyarasu S">
-  <link rel="stylesheet" href="styles.css?v=4">
-  <script src="portfolio.js?v=4" defer></script>
+  <link rel="stylesheet" href="styles.css?v=5">
+  <script src="portfolio.js?v=5" defer></script>
 </head>
 <body>
   <svg class="defs" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -51,6 +51,11 @@
       <symbol id="linkedin" viewBox="0 0 24 24">
         <path fill="currentColor" stroke="none" d="M4 2h16a2 2 0 012 2v16a2 2 0 01-2 2H4a2 2 0 01-2-2V4a2 2 0 012-2Zm1 7v10h3V9Zm1.5-4.6a1.74 1.74 0 100 3.48 1.74 1.74 0 000-3.48ZM10 9v10h3v-5c0-1.5.56-2.43 1.84-2.43 1.16 0 1.66.66 1.66 2.38V19h3v-5.9c0-2.92-1.22-4.36-3.54-4.36-1.45 0-2.39.7-2.96 1.59V9Z" fill-rule="evenodd"/>
       </symbol>
+      <symbol id="instagram" viewBox="0 0 24 24">
+        <rect x="2.5" y="2.5" width="19" height="19" rx="5.5" stroke-width="2"/>
+        <circle cx="12" cy="12" r="4.5" stroke-width="2"/>
+        <circle cx="17.55" cy="6.5" r="1.25" fill="currentColor" stroke="none"/>
+      </symbol>
       <symbol id="mail" viewBox="0 0 24 24"><rect x="2" y="4.5" width="20" height="15" rx="3"/><path d="m3 6 9 7 9-7"/></symbol>
       <symbol id="folder" viewBox="0 0 24 24"><path d="M3 8.5V5a2 2 0 012-2h5l3 3h6a2 2 0 012 2v1M4 20h15a2 2 0 002-1.75l1-7a2 2 0 00-2-2.25H4a2 2 0 00-2 2.25l1 7Q3.1 20 4 20Z"/></symbol>
       <symbol id="pin" viewBox="0 0 24 24"><path d="M20 10c0 5.6-8 12-8 12S4 15.6 4 10a8 8 0 1116 0Z"/><circle cx="12" cy="10" r="2.8"/></symbol>
@@ -80,6 +85,7 @@
     <div class="actions">
       <a href="https://github.com/aadhivlsi-cell" target="_blank" rel="noopener" class="social" aria-label="GitHub"><svg><use href="#github"/></svg></a>
       <a href="https://www.linkedin.com/in/kaviyarasu-s-91ab6b338/" target="_blank" rel="noopener" class="social" aria-label="LinkedIn"><svg><use href="#linkedin"/></svg></a>
+      <a href="https://www.instagram.com/itz_maddy__boi/" target="_blank" rel="noopener" class="social" aria-label="Instagram @itz_maddy__boi" title="Instagram @itz_maddy__boi"><svg aria-hidden="true"><use href="#instagram"/></svg></a>
       <a href="#contact" class="talk">Let’s talk</a>
     </div>
   </header>
@@ -116,7 +122,8 @@
           <span class="year" aria-hidden="true">2024</span>
           <div class="node"><svg><use href="#book"/></svg></div>
           <div class="surface"><p class="kicker">2024 – 2028</p><h3>B.E.</h3>
-            <p>VLSI Design and Technology</p><small>Department of Electronics Engineering<br>Muthayammal Engineering College, Rasipuram</small>
+            <p class="course">Electronics Engineering (VLSI) Design and Technology</p>
+            <small>Muthayammal Engineering College, Rasipuram</small>
           </div>
         </article>
         <article class="moment reveal">
@@ -159,8 +166,8 @@
       <div class="about-grid">
         <article class="surface biography reveal">
           <div class="bio-intro">
-          <h3>I’m Kaviyarasu, an electronics engineering student in Salem.</h3>
-          <p>I study VLSI Design and Technology at Muthayammal Engineering College. I like working on problems I can see around me, like protecting laundry from rain or watering plants automatically.</p>
+          <h3>I’m Kaviyarasu, an engineering student from Salem.</h3>
+          <p>I’m pursuing a B.E. in Electronics Engineering (VLSI) Design and Technology at Muthayammal Engineering College. I like solving everyday problems, from protecting laundry from rain to watering plants automatically.</p>
           </div>
           <p>I use microcontrollers, sensors and wireless modules to turn those ideas into working circuits. I’m also exploring FPGA development and how to bring AI into embedded systems.</p>
           <h4>Career interests</h4>
@@ -242,7 +249,12 @@
   </main>
   <footer>
     <a class="brand" href="#home"><img src="assets/mark.svg" width="32" height="30" alt="">Kaviyarasu S<span>.</span></a>
-    <div><a href="https://github.com/aadhivlsi-cell" target="_blank" rel="noopener">GitHub</a><a href="https://www.linkedin.com/in/kaviyarasu-s-91ab6b338/" target="_blank" rel="noopener">LinkedIn</a><a href="mailto:kaviyarasuvlsi@gmail.com">Email</a></div>
+    <div>
+      <a href="https://github.com/aadhivlsi-cell" target="_blank" rel="noopener">GitHub</a>
+      <a href="https://www.linkedin.com/in/kaviyarasu-s-91ab6b338/" target="_blank" rel="noopener">LinkedIn</a>
+      <a href="https://www.instagram.com/itz_maddy__boi/" target="_blank" rel="noopener" class="instagram" aria-label="Instagram @itz_maddy__boi"><svg aria-hidden="true"><use href="#instagram"/></svg>@itz_maddy__boi</a>
+      <a href="mailto:kaviyarasuvlsi@gmail.com">Email</a>
+    </div>
     <a href="#home">Back to top</a>
   </footer>
   <button id="stop" hidden type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="1" fill="currentColor"/></svg>Stop tour</button>

@@ -407,15 +407,17 @@ function reply(q){
   ];
   const found=answers.find(([re])=>re.test(text));
   let body, id, label;
-  if(/mail|contact|connect|linkedin|github|hire|talk|reach|phone/.test(text)){
-    body='Email Kaviyarasu at '+email+'. You can also find his LinkedIn and GitHub profiles in the footer.';id='contact';label='Get in touch';
+  if(/\b(?:insta(?:gram)?|ig|itz_maddy__boi)\b/.test(text)){
+    body='Find Kaviyarasu on Instagram.';id='instagram';label=$('footer .instagram').textContent;
+  }else if(/mail|contact|connect|linkedin|github|hire|talk|reach|phone|social/.test(text)){
+    body='Email Kaviyarasu at '+email+'. His LinkedIn, GitHub and Instagram profiles are linked in the footer.';id='contact';label='Get in touch';
   }else if(found){
     body=projects[found[1]].detail.replace('my AI humanoid robot project', 'Kaviyarasu’s AI humanoid robot project').replace('I’m exploring','He is exploring').replace('I use','Kaviyarasu uses').replace('I wanted','Kaviyarasu wanted');id='projects';label='See projects';
   }else if(/intern|experience|inox|pcs/.test(text)){
     body='Kaviyarasu has internship experience in instrumentation engineering at INOX Air Products and in IoT and embedded systems at PCS Software Solutions.';id='education';label='View experience';
-  }else if(/school|educat|study|degree|university|college|vlsi|academic/.test(text)){
-    body='Kaviyarasu is studying for a B.E. in VLSI Design and Technology at Muthayammal Engineering College, Rasipuram, from 2024 to 2028.';id='education';label='View education';
-  }else if(/certif|course|training|nptel/.test(text)){
+  }else if(/school|educat|study|degree|university|college|vlsi|academic|department|branch|\bcourse\b/.test(text) && !/certif|training|nptel/.test(text)){
+    body='Kaviyarasu is pursuing a B.E. in '+$('.course').textContent+' at Muthayammal Engineering College, Rasipuram (2024–2028).';id='education';label='View education';
+  }else if(/certif|courses|training|nptel/.test(text)){
     body='His training includes NPTEL’s Introduction to Internet of Things, PLC and control valves, and an AICTE / EduSkills robotics internship.';id='certifications';label='View training';
   }else if(/skill|stack|python|program|verilog|vhdl|fpga|language|tool|arduino|hardware/.test(text)){
     body='Kaviyarasu uses Python, Verilog and VHDL. He works with Arduino, ESP boards, Raspberry Pi and Xilinx FPGAs.';id='skills';label='View all skills';
@@ -428,8 +430,9 @@ function reply(q){
   }
   const answer=add(body);
   if(id){
-    const link=document.createElement('a');
-    link.href='#'+id;link.textContent=label+' ↗';
+    const link=id==='instagram' ? $('footer .instagram').cloneNode(false) : document.createElement('a');
+    if(id!=='instagram') link.href='#'+id;
+    link.textContent=label+' ↗';
     answer.append(link);
   }
   question.value='';
