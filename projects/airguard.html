@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AirGuard — ESP32 air quality monitoring with MQTT | Kaviyarasu S</title>
+<meta name="description" content="Track estimated PM2.5, gas sensor readings, temperature and humidity with an ESP32 and a Python Flask dashboard.">
+<link rel="canonical" href="https://aadhivlsi-cell.github.io/projects/airguard.html">
+<meta property="og:title" content="AirGuard — ESP32 air quality monitoring with MQTT"><meta property="og:description" content="Track estimated PM2.5, gas sensor readings, temperature and humidity with an ESP32 and a Python Flask dashboard.">
+<meta property="og:type" content="article"><meta property="og:url" content="https://aadhivlsi-cell.github.io/projects/airguard.html">
+<link rel="stylesheet" href="guide.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"AirGuard — ESP32 air quality monitoring with MQTT","description":"Track estimated PM2.5, gas sensor readings, temperature and humidity with an ESP32 and a Python Flask dashboard.","url":"https://aadhivlsi-cell.github.io/projects/airguard.html","author":{"@type":"Person","name":"Kaviyarasu S","url":"https://aadhivlsi-cell.github.io/"},"about":{"@type":"SoftwareSourceCode","name":"AirGuard — ESP32 air quality monitoring with MQTT","codeRepository":"https://github.com/aadhivlsi-cell/AirGuard-Smart-Air-Quality"}}</script>
+</head><body><main>
+<nav><a href="/#projects">← Kaviyarasu S</a><span>05 / 06</span></nav>
+<header><small>Environmental sensing</small><h1>AirGuard — ESP32 air quality monitoring with MQTT</h1><p>Track estimated PM2.5, gas sensor readings, temperature and humidity with an ESP32 and a Python Flask dashboard.</p>
+<a class="cta" href="https://github.com/aadhivlsi-cell/AirGuard-Smart-Air-Quality">View on GitHub ↗</a></header>
+<h2>What does the air quality dashboard show?</h2><p>An analog dust input supplies a particulate estimate. The ESP32 sends that estimate alongside raw MQ-135 and MQ-7 values, DHT22 readings and a fan status flag. The dashboard groups readings by station.</p>
+<h2>First experiment</h2><p>Follow the PM2.5 estimate from the analog input to the Python rules. Compare the reported status across two sets of sample readings.</p>
+<aside>The project uses experimental estimates and synthetic training data. It does not provide a validated regulatory AQI or a certified exposure alarm.</aside>
+<h2>Project files</h2><p><a href="https://github.com/aadhivlsi-cell/AirGuard-Smart-Air-Quality/blob/main/firmware/esp32_airguard.ino">ESP32 firmware</a> · <a href="https://github.com/aadhivlsi-cell/AirGuard-Smart-Air-Quality/blob/main/backend/aqi_rules.py">Air quality rules</a> · <a href="https://github.com/aadhivlsi-cell/AirGuard-Smart-Air-Quality#readme">Setup instructions</a></p>
+<footer><a href="esp32-cam.html">Next project · Embedded video →</a></footer>
+</main></body></html>

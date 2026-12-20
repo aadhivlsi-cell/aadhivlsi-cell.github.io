@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ESP32 rain detection and automatic clothesline | Kaviyarasu S</title>
+<meta name="description" content="Use a rain sensor, ESP32 and BTS7960 motor driver to retract a clothesline and monitor its position in Blynk.">
+<link rel="canonical" href="https://aadhivlsi-cell.github.io/projects/smart-rain-clothesline.html">
+<meta property="og:title" content="ESP32 rain detection and automatic clothesline"><meta property="og:description" content="Use a rain sensor, ESP32 and BTS7960 motor driver to retract a clothesline and monitor its position in Blynk.">
+<meta property="og:type" content="article"><meta property="og:url" content="https://aadhivlsi-cell.github.io/projects/smart-rain-clothesline.html">
+<link rel="stylesheet" href="guide.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"ESP32 rain detection and automatic clothesline","description":"Use a rain sensor, ESP32 and BTS7960 motor driver to retract a clothesline and monitor its position in Blynk.","url":"https://aadhivlsi-cell.github.io/projects/smart-rain-clothesline.html","author":{"@type":"Person","name":"Kaviyarasu S","url":"https://aadhivlsi-cell.github.io/"},"about":{"@type":"SoftwareSourceCode","name":"ESP32 rain detection and automatic clothesline","codeRepository":"https://github.com/aadhivlsi-cell/Smart-Rain-Clothesline"}}</script>
+</head><body><main>
+<nav><a href="/#projects">← Kaviyarasu S</a><span>02 / 06</span></nav>
+<header><small>Motor control</small><h1>ESP32 rain detection and automatic clothesline</h1><p>Use a rain sensor, ESP32 and BTS7960 motor driver to retract a clothesline and monitor its position in Blynk.</p>
+<a class="cta" href="https://github.com/aadhivlsi-cell/Smart-Rain-Clothesline">View on GitHub ↗</a></header>
+<h2>How does the controller decide when to retract?</h2><p>The ESP32 reads the rain sensor and tracks the mechanism’s position using limit switches. Blynk separates the raw sensor value on V3 from the rain decision on V0, so you can compare them while adjusting the threshold.</p>
+<h2>First experiment</h2><p>Record the dry and wet sensor values. With the motor unloaded, check that each limit switch corresponds to the correct direction of travel.</p>
+<aside>The sensor threshold depends on your installation. Verify the mechanism and stop conditions before attaching a load.</aside>
+<h2>Project files</h2><p><a href="https://github.com/aadhivlsi-cell/Smart-Rain-Clothesline/blob/main/Smart_Clothesline_ESP32.ino">ESP32 firmware</a> · <a href="https://github.com/aadhivlsi-cell/Smart-Rain-Clothesline/blob/main/Wiring_Overview.png">Wiring overview</a> · <a href="https://github.com/aadhivlsi-cell/Smart-Rain-Clothesline#readme">Setup instructions</a></p>
+<footer><a href="esp32-predictive-maintenance.html">Next project · Machine monitoring →</a></footer>
+</main></body></html>

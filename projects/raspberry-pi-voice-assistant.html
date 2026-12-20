@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Offline Raspberry Pi 4 voice assistant with Vosk | Kaviyarasu S</title>
+<meta name="description" content="Run English voice commands locally on a Raspberry Pi 4 using Python, an INMP441 microphone, Vosk and eSpeak NG.">
+<link rel="canonical" href="https://aadhivlsi-cell.github.io/projects/raspberry-pi-voice-assistant.html">
+<meta property="og:title" content="Offline Raspberry Pi 4 voice assistant with Vosk"><meta property="og:description" content="Run English voice commands locally on a Raspberry Pi 4 using Python, an INMP441 microphone, Vosk and eSpeak NG.">
+<meta property="og:type" content="article"><meta property="og:url" content="https://aadhivlsi-cell.github.io/projects/raspberry-pi-voice-assistant.html">
+<link rel="stylesheet" href="guide.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Offline Raspberry Pi 4 voice assistant with Vosk","description":"Run English voice commands locally on a Raspberry Pi 4 using Python, an INMP441 microphone, Vosk and eSpeak NG.","url":"https://aadhivlsi-cell.github.io/projects/raspberry-pi-voice-assistant.html","author":{"@type":"Person","name":"Kaviyarasu S","url":"https://aadhivlsi-cell.github.io/"},"about":{"@type":"SoftwareSourceCode","name":"Offline Raspberry Pi 4 voice assistant with Vosk","codeRepository":"https://github.com/aadhivlsi-cell/AI-Mini-Assistant-Offline"}}</script>
+</head><body><main>
+<nav><a href="/#projects">← Kaviyarasu S</a><span>01 / 06</span></nav>
+<header><small>Speech recognition</small><h1>Offline Raspberry Pi 4 voice assistant with Vosk</h1><p>Run English voice commands locally on a Raspberry Pi 4 using Python, an INMP441 microphone, Vosk and eSpeak NG.</p>
+<a class="cta" href="https://github.com/aadhivlsi-cell/AI-Mini-Assistant-Offline">View on GitHub ↗</a></header>
+<h2>How does it work offline?</h2><p>The installer downloads the speech model and dependencies once. Vosk turns microphone audio into text. A Python command handler checks for supported commands or looks up an answer in a local JSON file. eSpeak NG reads the response aloud.</p>
+<h2>First experiment</h2><p>Start with a short greeting, then add a question about your own hardware to the knowledge file. Check microphone capture before changing the wake word.</p>
+<aside>This is a command-based assistant. It cannot generate open-ended answers. The time command can also intercept the word “times” in arithmetic requests.</aside>
+<h2>Project files</h2><p><a href="https://github.com/aadhivlsi-cell/AI-Mini-Assistant-Offline/blob/main/assistant/main.py">Python command handler</a> · <a href="https://github.com/aadhivlsi-cell/AI-Mini-Assistant-Offline/blob/main/assistant/knowledge.json">Local questions and answers</a> · <a href="https://github.com/aadhivlsi-cell/AI-Mini-Assistant-Offline#readme">Setup instructions</a></p>
+<footer><a href="smart-rain-clothesline.html">Next project · Motor control →</a></footer>
+</main></body></html>

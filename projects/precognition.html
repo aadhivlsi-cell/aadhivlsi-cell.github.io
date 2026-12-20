@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PRECOGNITION — ESP32 mine safety and SOS prototype | Kaviyarasu S</title>
+<meta name="description" content="Explore a mine safety prototype that sends gas, vibration, temperature and SOS signals from ESP32 nodes to a Flask dashboard over MQTT.">
+<link rel="canonical" href="https://aadhivlsi-cell.github.io/projects/precognition.html">
+<meta property="og:title" content="PRECOGNITION — ESP32 mine safety and SOS prototype"><meta property="og:description" content="Explore a mine safety prototype that sends gas, vibration, temperature and SOS signals from ESP32 nodes to a Flask dashboard over MQTT.">
+<meta property="og:type" content="article"><meta property="og:url" content="https://aadhivlsi-cell.github.io/projects/precognition.html">
+<link rel="stylesheet" href="guide.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"PRECOGNITION — ESP32 mine safety and SOS prototype","description":"Explore a mine safety prototype that sends gas, vibration, temperature and SOS signals from ESP32 nodes to a Flask dashboard over MQTT.","url":"https://aadhivlsi-cell.github.io/projects/precognition.html","author":{"@type":"Person","name":"Kaviyarasu S","url":"https://aadhivlsi-cell.github.io/"},"about":{"@type":"SoftwareSourceCode","name":"PRECOGNITION — ESP32 mine safety and SOS prototype","codeRepository":"https://github.com/aadhivlsi-cell/PRECOGNITION-Mine-Safety"}}</script>
+</head><body><main>
+<nav><a href="/#projects">← Kaviyarasu S</a><span>04 / 06</span></nav>
+<header><small>Hazard monitoring</small><h1>PRECOGNITION — ESP32 mine safety and SOS prototype</h1><p>Explore a mine safety prototype that sends gas, vibration, temperature and SOS signals from ESP32 nodes to a Flask dashboard over MQTT.</p>
+<a class="cta" href="https://github.com/aadhivlsi-cell/PRECOGNITION-Mine-Safety">View on GitHub ↗</a></header>
+<h2>How does a zone alert reach the dashboard?</h2><p>Each message includes a node ID and zone. The firmware reports raw methane and carbon monoxide sensor readings, acceleration magnitude and a separate SOS flag. The Python backend processes those messages for the dashboard.</p>
+<h2>First experiment</h2><p>Compare the rescue rules for a manual SOS with those for a sensor alert. Trace the zone field from the firmware to the dashboard.</p>
+<aside>This educational prototype uses synthetic training data and raw sensor values. It is unsuitable for operational mine safety or rescue decisions.</aside>
+<h2>Project files</h2><p><a href="https://github.com/aadhivlsi-cell/PRECOGNITION-Mine-Safety/blob/main/firmware/esp32_mine_node.ino">ESP32 firmware</a> · <a href="https://github.com/aadhivlsi-cell/PRECOGNITION-Mine-Safety/blob/main/backend/rescue_rules.py">Rescue rules</a> · <a href="https://github.com/aadhivlsi-cell/PRECOGNITION-Mine-Safety#readme">Setup instructions</a></p>
+<footer><a href="airguard.html">Next project · Environmental sensing →</a></footer>
+</main></body></html>
